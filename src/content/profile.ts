@@ -536,6 +536,6 @@ export const creative: { id: CreativeId; title: string; kicker: string; text: st
     id: 'ai',
     title: 'Experimental AI visuals',
     kicker: 'VYRA · in formation',
-    text: 'Cinematic AI imagery is being developed for VYRA. Until it launches, every visual on this site is procedural and drawn live in your browser.',
+    text: 'Cinematic AI imagery is being developed for VYRA. Nothing has been published yet, so none is shown here. The photographs on this site are licensed atmosphere, credited where they appear.',
   },
 ]

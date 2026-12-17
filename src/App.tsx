@@ -1,22 +1,20 @@
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { Suspense, useCallback, useEffect, type ReactNode } from 'react'
-import Cursor from './components/Cursor'
-import Nav from './components/Nav'
+import Hud from './components/Hud'
 import ProjectDialog from './components/ProjectDialog'
-import SceneLayer from './components/SceneLayer'
 import { projects } from './content/profile'
 import { home, projectMeta } from './content/seo'
 import { set3DEnabled, use3DPreference, useCapabilities } from './lib/capabilities'
 import { useRoute } from './lib/router'
 import { startScroll } from './lib/scroll'
-import About from './sections/About'
-import Achievements from './sections/Achievements'
-import Contact, { Footer } from './sections/Contact'
-import CreativeLab from './sections/CreativeLab'
-import Experience from './sections/Experience'
-import Expertise from './sections/Expertise'
-import Hero from './sections/Hero'
-import Work from './sections/Work'
+import CodeScene from './scenes/CodeScene'
+import Credits from './scenes/Credits'
+import Departments from './scenes/Departments'
+import Filmography from './scenes/Filmography'
+import ImageSound from './scenes/ImageSound'
+import SearchScene from './scenes/SearchScene'
+import Synopsis from './scenes/Synopsis'
+import TitleSequence from './scenes/TitleSequence'
 import './styles.css'
 
 export default function App({ initialPath }: { initialPath: string }) {
@@ -29,56 +27,46 @@ export default function App({ initialPath }: { initialPath: string }) {
     return startScroll(caps.reducedMotion)
   }, [caps.ready, caps.reducedMotion])
 
-  // Keep the document title in step with the open case study.
   useEffect(() => {
     const p = projects.find((x) => x.slug === slug)
     document.title = p ? projectMeta(p).title : home.title
   }, [slug])
 
   const toggle3D = useCallback(() => set3DEnabled(!threeD), [threeD])
-  const canThreeD = caps.ready && caps.webgl
 
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-      <SceneLayer caps={caps} enabled={threeD} paused={!!slug} />
-      {caps.ready && caps.finePointer && !caps.reducedMotion && <Cursor />}
-      <Nav threeD={threeD} canThreeD={canThreeD} onToggle3D={toggle3D} />
-      <main id="main" className="relative z-10">
-        <Hero />
-        <Lazy>
-          <About />
-        </Lazy>
-        <Lazy>
-          <Expertise />
-        </Lazy>
-        <Lazy>
-          <Experience />
-        </Lazy>
-        <Lazy>
-          <Work onOpen={open} />
-        </Lazy>
-        <Lazy>
-          <CreativeLab />
-        </Lazy>
-        <Lazy>
-          <Achievements />
-        </Lazy>
-        <Lazy>
-          <Contact />
-        </Lazy>
-      </main>
-      <Footer />
-      <ProjectDialog slug={slug} onClose={close} onOpen={open} />
+        <Hud threeD={threeD} canThreeD={caps.ready && caps.webgl && !caps.reducedMotion} onToggle3D={toggle3D} />
+        <main id="main">
+          <TitleSequence caps={caps} paused={!!slug} threeD={threeD} />
+          <Synopsis />
+          <Lazy>
+            <SearchScene onOpen={open} />
+          </Lazy>
+          <Lazy>
+            <ImageSound onOpen={open} />
+          </Lazy>
+          <Lazy>
+            <CodeScene onOpen={open} />
+          </Lazy>
+          <Lazy>
+            <Departments />
+          </Lazy>
+          <Lazy>
+            <Filmography />
+          </Lazy>
+          <Lazy>
+            <Credits />
+          </Lazy>
+        </main>
+        <ProjectDialog slug={slug} onClose={close} onOpen={open} />
       </MotionConfig>
     </LazyMotion>
   )
 }
 
-/**
- * Each section is its own Suspense boundary, so React hydrates the prerendered page in
- * small chunks and yields to the browser between them instead of one long blocking task.
- */
+/** Each scene is its own Suspense boundary, so hydration yields to the browser between them. */
 function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={null}>{children}</Suspense>
 }

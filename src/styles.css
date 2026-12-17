@@ -1,441 +1,390 @@
 @import 'tailwindcss';
+/* Self-hosted fonts (SIL Open Font License, via Fontsource). Browsers fetch only the subsets a page uses. */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/courier-prime/latin-400.css';
+@import '@fontsource/courier-prime/latin-700.css';
 
-/* Self-hosted fonts (SIL Open Font License, via Fontsource). Latin subsets keep the payload small. */
-@import '@fontsource/instrument-serif/latin-400.css';
-@import '@fontsource/instrument-serif/latin-400-italic.css';
-@import '@fontsource-variable/inter-tight/wght.css';
-@import '@fontsource/jetbrains-mono/latin-400.css';
-
+/*
+ * OPENING TITLES
+ * The portfolio is staged as a film. Flat title-card fields own whole scenes; type does the work.
+ * No glows, no gradients on surfaces, no glass. Depth comes from overlap and the 3D dolly only.
+ */
 @theme {
-  --font-display: 'Instrument Serif', 'Times New Roman', serif;
-  --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-vermilion: #e2401c;
+  --color-ochre: #e9b21d;
+  --color-green: #1d4a3c;
+  --color-ink: #111010;
+  --color-bone: #f1ece2;
+  --color-bone-dim: #b9b2a5;
+  --color-ink-dim: #4a443d;
+  --color-green-dim: #a9c2b6;
 
-  --color-void: #07080a;
-  --color-coal: #0d0f13;
-  --color-graphite: #14171d;
-  --color-line: #232832;
-  --color-ash: #8f96a3;
-  --color-mist: #b9bec8;
-  --color-paper: #eceef2;
-  --color-volt: #5b8cff; /* electric blue: the primary accent */
-  --color-iris: #9a86ff; /* violet: used sparingly */
-  --color-silver: #cfd5df;
+  --font-sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-script: 'Courier Prime', 'Courier New', monospace;
 
-  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cut: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@layer base {
-  html {
-    background: var(--color-void);
-    color: var(--color-paper);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-  body {
-    min-height: 100dvh;
-    overflow-x: clip;
-  }
-  html {
-    scrollbar-color: #2a303b var(--color-void);
-    scrollbar-width: thin;
-    caret-color: var(--color-volt);
-  }
-  a {
-    text-underline-offset: 0.22em;
-  }
-  .tabular {
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  ::selection {
-    background: var(--color-volt);
-    color: var(--color-void);
-  }
-  :focus-visible {
-    outline: 2px solid var(--color-volt);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-  a,
-  button {
-    -webkit-tap-highlight-color: transparent;
-  }
+:root {
+  --field: var(--color-bone);
+  --fg: var(--color-ink);
+  --fg-dim: var(--color-ink-dim);
 }
 
-/* ——— Atmosphere ——— */
-.grain::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 70;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+html {
+  background: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-vermilion) var(--color-ink);
 }
 
-.vignette {
-  background:
-    radial-gradient(130% 90% at 50% 30%, transparent 45%, rgba(7, 8, 10, 0.7) 100%),
-    linear-gradient(to bottom, transparent 75%, rgba(7, 8, 10, 0.6));
-}
-
-/* 2D universe: shown when WebGL is unavailable, 3D is switched off, or before the scene loads */
-.fallback-universe {
-  background:
-    radial-gradient(38% 34% at 68% 38%, rgba(91, 140, 255, 0.17), transparent 70%),
-    radial-gradient(28% 28% at 18% 72%, rgba(154, 134, 255, 0.09), transparent 70%),
-    radial-gradient(60% 50% at 50% 50%, rgba(207, 213, 223, 0.035), transparent 70%),
-    var(--color-void);
-}
-
-/* ——— Type ——— */
-.eyebrow {
+body {
   font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-stretch: 100%;
+  color: var(--color-ink);
+  background: var(--color-bone);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-ochre);
+}
+* {
+  caret-color: var(--color-vermilion);
+}
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ——— Fields: a scene's colour and its inks (secondary ink keeps the field's hue, never grey) ——— */
+.field-vermilion { --field: var(--color-vermilion); --fg: #1d0802; --fg-dim: #4f1606; background: var(--field); color: var(--fg); }
+.field-ochre { --field: var(--color-ochre); --fg: #231a05; --fg-dim: #574110; background: var(--field); color: var(--fg); }
+.field-green { --field: var(--color-green); --fg: var(--color-bone); --fg-dim: var(--color-green-dim); background: var(--field); color: var(--fg); }
+.field-ink { --field: var(--color-ink); --fg: var(--color-bone); --fg-dim: var(--color-bone-dim); background: var(--field); color: var(--fg); }
+.field-bone { --field: var(--color-bone); --fg: var(--color-ink); --fg-dim: var(--color-ink-dim); background: var(--field); color: var(--fg); }
+.dim { color: var(--fg-dim); }
+.rule { border-color: color-mix(in oklab, var(--fg) 22%, transparent); }
+
+/* ——— Type voices ——— */
+/* Title cards: expanded black, tight. */
+.title-xl {
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+  line-height: 0.84;
   text-transform: uppercase;
-  color: var(--color-ash);
 }
-.display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 0.95;
+/* Scene titles and project names: expanded heavy. */
+.title {
+  font-weight: 850;
+  font-stretch: 118%;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+  text-wrap: balance;
 }
-.hairline {
-  background: linear-gradient(90deg, transparent, var(--color-line) 12%, var(--color-line) 88%, transparent);
-  height: 1px;
+/* Credit roles: condensed caps, the way a credit roll sets the job beside the name. */
+.role {
+  font-weight: 620;
+  font-stretch: 72%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+/* The script supervisor's notes and timecode: Courier, as on a shooting script. */
+.script {
+  font-family: var(--font-script);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.measure {
+  max-width: 62ch;
+}
+.lede {
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+  line-height: 1.38;
+  font-weight: 430;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
 }
 
-/* ——— Glass (used selectively) ——— */
-.glass {
-  /* Deliberately no backdrop-filter: the 3D canvas behind redraws every frame, so a backdrop blur
-     would be recomputed every frame. A dense tinted surface reads the same and costs nothing. */
-  background: linear-gradient(160deg, rgba(20, 23, 29, 0.9), rgba(13, 15, 19, 0.84));
-  border: 1px solid rgba(207, 213, 223, 0.08);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+/* ——— One spacing rhythm for the whole film ——— */
+.shell {
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+.scene-pad {
+  padding-block: clamp(5rem, 11vw, 10rem) clamp(4rem, 8vw, 7rem);
 }
 
-/* ——— Reveal on scroll (only hides content when JS is present to reveal it) ——— */
-html.js .reveal {
+/* ——— The cut: an intertitle card wipes in like a hard cut, once ——— */
+html.js .cut {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.9s var(--ease-cut);
+}
+html.js .is-in > .cut {
+  clip-path: inset(0 0 0 0);
+}
+html.js .rise {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 1.2rem, 0);
   transition:
-    opacity 0.8s var(--ease-cine),
-    transform 0.9s var(--ease-cine);
+    opacity 0.7s var(--ease-out),
+    transform 0.9s var(--ease-out);
   transition-delay: var(--d, 0ms);
 }
-html.js .reveal.is-in {
+html.js .rise.is-in {
   opacity: 1;
   transform: none;
 }
-
-/* Section titles: the hero's mask language, carried through the page.
-   The line rises out of its own baseline as it enters view. */
-.reveal-mask-line {
+/* Title lines rise out of their own baseline. The observed element itself stays unclipped. */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  /* Room for ascenders and descenders beyond the tight title line box. */
+  padding-block: 0.12em 0.16em;
+  margin-block: -0.12em -0.16em;
+}
+.line-mask > span {
   display: block;
 }
-html.js .reveal-mask-line {
-  /* Uncovered from the bottom edge up while the line rises: it comes out of its own baseline. */
-  clip-path: inset(100% 0 -0.25em 0);
-  transform: translate3d(0, 0.35em, 0);
-  transition:
-    clip-path 1s var(--ease-cine),
-    transform 1s var(--ease-cine);
+html.js .line-mask > span {
+  transform: translate3d(0, 108%, 0);
+  transition: transform 1s var(--ease-out);
   transition-delay: var(--d, 0ms);
 }
-html.js .is-in > .reveal-mask-line {
-  clip-path: inset(-0.1em 0 -0.25em 0);
+html.js .is-in .line-mask > span {
   transform: none;
 }
 
-/* Headline mask reveal for the hero */
-.mask-line {
-  display: block;
+/* ——— Widescreen frame: 2.39:1 with static grain ——— */
+.frame {
+  position: relative;
+  aspect-ratio: 2.39 / 1;
   overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
+  background: var(--color-ink);
 }
-.mask-line > span {
-  display: inline-block;
-  animation: rise 1.3s var(--ease-cine) both;
-  animation-delay: var(--d, 0ms);
-}
-@keyframes rise {
-  from {
-    transform: translate3d(0, 105%, 0);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.fade-in {
-  animation: fade-in 1.4s var(--ease-cine) both;
-  animation-delay: var(--d, 0ms);
-}
-
-/* Card → case study: the artwork travels into the header (View Transitions API) */
-.case-media {
-  view-transition-name: case-media;
-}
-::view-transition-group(case-media) {
-  animation-duration: 0.7s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-::view-transition-old(case-media),
-::view-transition-new(case-media) {
+.frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  animation-duration: 0.7s;
 }
-/* A short, matched crossfade: the two pages blend additively, so equal durations keep the
-   total brightness constant (no dip in the universe behind), and 0.25 s keeps any overlap brief. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.25s;
-}
-
-/* Loader line and the hero's scroll cue: a light travelling down a hairline */
-@keyframes scan {
-  0% {
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  50% {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-  50.1% {
-    transform-origin: right;
-  }
-  100% {
-    transform: scaleX(0);
-    transform-origin: right;
-  }
-}
-.scroll-cue {
-  position: relative;
-  display: block;
-  width: 1px;
-  height: 2.25rem;
-  overflow: hidden;
-  background: rgba(207, 213, 223, 0.14);
-}
-.scroll-cue::after {
+.frame::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent, var(--color-paper));
-  animation: drip 2.2s var(--ease-cine) infinite;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.5;
 }
-@keyframes drip {
-  from {
-    transform: translate3d(0, -100%, 0);
-  }
-  to {
-    transform: translate3d(0, 100%, 0);
-  }
+/* The frame opens from a slit to full widescreen as it arrives: the projector gate. */
+html.js .frame.gate img {
+  clip-path: inset(46% 0 46% 0);
+  transform: scale(1.08);
+  transition:
+    clip-path 1.2s var(--ease-cut),
+    transform 1.8s var(--ease-out);
 }
-
-/* Experience: the year rolls up when the active role changes */
-@keyframes roll-in {
-  from {
-    transform: translate3d(0, 100%, 0);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-.roll-in {
-  animation: roll-in 0.7s var(--ease-cine) both;
+html.js .frame.gate.is-in img {
+  clip-path: inset(0 0 0 0);
+  transform: none;
 }
 
-/* Expertise panel: focus pull when the domain changes */
-@keyframes focus-in {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    filter: none;
-  }
-}
-.focus-in {
-  animation: focus-in 0.42s var(--ease-cine) both;
-}
-
-/* Marquee for the discipline ticker */
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-.marquee {
-  animation: marquee 60s linear infinite;
-}
-
-/* Buttons */
-.btn {
+/* ——— Script notes: annotations drawn out on a leader line ——— */
+.note {
   position: relative;
+  padding-left: 2.75rem;
+}
+.note::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  transform-origin: left;
+}
+html.js .notes .note::before {
+  transform: scaleX(0);
+  transition: transform 0.6s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+html.js .notes.is-in .note::before {
+  transform: none;
+}
+
+/* ——— Shot rows (projects): the scene's next colour wipes in behind the title ——— */
+.shot {
+  position: relative;
+  isolation: isolate;
+}
+.shot-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wipe);
+  clip-path: inset(0 100% 0 0);
+  /* Hidden at rest, so it is never treated as the text's background. */
+  visibility: hidden;
+  transition:
+    clip-path 0.55s var(--ease-cut),
+    visibility 0s linear 0.55s;
+}
+.shot:hover .shot-wipe,
+.shot:focus-within .shot-wipe {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 0.55s var(--ease-cut),
+    visibility 0s;
+}
+.shot:hover .shot-ink,
+.shot:focus-within .shot-ink {
+  color: var(--wipe-fg);
+}
+.shot-ink {
+  transition: color 0.4s var(--ease-cut);
+}
+.shot-arrow {
+  transition: transform 0.45s var(--ease-out);
+}
+.shot:hover .shot-arrow,
+.shot:focus-within .shot-arrow {
+  transform: translate3d(0.4rem, 0, 0);
+}
+
+/* ——— Buttons: flat, rectangular, type-led ——— */
+.btn {
   display: inline-flex;
-  min-height: 44px;
   align-items: center;
   gap: 0.6rem;
-  border-radius: 999px;
-  padding: 0.85rem 1.35rem;
-  font-size: 0.92rem;
-  font-weight: 500;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  font-weight: 650;
+  font-size: 0.9375rem;
+  border: 1.5px solid currentColor;
   transition:
-    background-color 0.3s,
-    color 0.3s,
-    border-color 0.3s,
-    transform 0.5s var(--ease-cine);
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out),
+    transform 0.2s var(--ease-out);
+}
+.btn:hover {
+  background: var(--fg);
+  color: var(--field);
 }
 .btn:active {
   transform: scale(0.97);
-  transition-duration: 0.1s;
+}
+.btn-solid {
+  background: var(--fg);
+  color: var(--field);
+  border-color: var(--fg);
+}
+.btn-solid:hover {
+  background: transparent;
+  color: var(--fg);
 }
 .btn svg {
-  transition: transform 0.45s var(--ease-cine);
+  transition: transform 0.3s var(--ease-out);
 }
 .btn:hover svg {
-  transform: translate3d(2px, -2px, 0);
-}
-.btn:hover svg.lucide-download,
-.btn:hover svg.lucide-send {
   transform: translate3d(0, 2px, 0);
 }
-.btn-primary {
-  background: var(--color-paper);
-  color: var(--color-void);
-}
-.btn-primary:hover {
-  background: #fff;
-}
-.btn-ghost {
-  border: 1px solid rgba(207, 213, 223, 0.24);
-  color: var(--color-paper);
-  background: rgba(7, 8, 10, 0.35);
-}
-.btn-ghost:hover {
-  border-color: var(--color-volt);
-  color: #fff;
-}
 
-/* Custom cursor (fine pointers only; the native cursor is kept for usability).
-   Grows by scale, never by width/height, so hovering costs no layout. */
-.cursor-ring {
+.skip {
   position: fixed;
-  left: 0;
-  top: 0;
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
-  pointer-events: none;
-  z-index: 90;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  transform: translateY(-200%);
 }
-.cursor-ring::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(207, 213, 223, 0.5);
-  transform: scale(1);
-  transition:
-    transform 0.45s var(--ease-cine),
-    border-color 0.3s,
-    background-color 0.3s;
-}
-.cursor-ring.is-active::before {
-  transform: scale(1.93);
-  border-color: var(--color-volt);
-  background: rgba(91, 140, 255, 0.08);
-}
-.cursor-ring.is-down::before {
-  transform: scale(0.75);
-  transition-duration: 0.12s;
-}
-
-/* Project card 3D tilt */
-.tilt {
-  transform-style: preserve-3d;
-  transition:
-    transform 0.6s var(--ease-cine),
-    border-color 0.5s;
-}
-.group:hover .tilt {
-  will-change: transform;
-}
-/* A soft light that follows the pointer across the card surface */
-.card-light {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0;
-  background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 0%), color-mix(in oklab, var(--accent, #5b8cff) 16%, transparent), transparent 60%);
-  transition: opacity 0.5s var(--ease-cine);
-}
-.group:hover .card-light {
-  opacity: 1;
-}
-
-/* Hide scrollbar on horizontal rails */
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+.skip:focus {
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Fewer, gentler animations: no travel, no loops. Opacity and colour still confirm state. */
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
-  html.js .reveal,
-  html.js .reveal-mask-line {
-    transform: none;
+  html.js .cut,
+  html.js .rise,
+  html.js .line-mask > span {
     clip-path: none;
+    transform: none;
+    opacity: 0;
     transition: opacity 0.4s ease-out;
   }
-  html.js .reveal-mask-line {
-    opacity: 0;
-  }
-  html.js .is-in > .reveal-mask-line {
+  html.js .is-in > .cut,
+  html.js .rise.is-in,
+  html.js .is-in .line-mask > span {
     opacity: 1;
+  }
+  html.js .frame.gate img {
+    clip-path: none;
+    transform: none;
+    transition: none;
+  }
+  html.js .notes .note::before {
+    transform: none;
+  }
+  .shot-wipe,
+  .shot-ink,
+  .btn,
+  .btn svg,
+  .shot-arrow {
+    transition: none;
   }
   .btn:active,
   .btn:hover svg,
-  .tilt {
-    transform: none !important;
+  .shot:hover .shot-arrow,
+  .shot:focus-within .shot-arrow {
+    transform: none;
   }
-  .marquee,
-  .scroll-cue::after {
-    animation: none;
+}
+
+.shot:hover .dim,
+.shot:focus-within .dim {
+  color: inherit;
+  opacity: 0.78;
+}
+
+/* ——— The credit roll: role on the left, name on the right, centred on the gutter ——— */
+.credit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: baseline;
+}
+.credit > :first-child {
+  text-align: right;
+}
+@media (max-width: 520px) {
+  .credit {
+    grid-template-columns: 1fr;
+    text-align: center;
+    row-gap: 0.15rem;
+  }
+  .credit > :first-child {
+    text-align: center;
   }
 }

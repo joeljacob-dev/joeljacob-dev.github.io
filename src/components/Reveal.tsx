@@ -12,23 +12,14 @@ function getObserver() {
         }
       }
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    { rootMargin: '0px 0px -10% 0px', threshold: 0.05 },
   )
   return observer
 }
 
-/**
- * Fades and lifts its content into view once. Content is visible without JavaScript
- * (the hidden state only applies when <html class="js">), so prerendered HTML stays readable.
- */
-export function Reveal({
-  as = 'div',
-  delay = 0,
-  className = '',
-  children,
-  ...rest
-}: { as?: ElementType; delay?: number; className?: string; children: ReactNode } & Record<string, unknown>) {
-  const ref = useRef<HTMLElement>(null)
+/** Adds `is-in` once the element enters the viewport. Hidden states apply only under html.js. */
+export function useInView<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
   useEffect(() => {
     const el = ref.current
     const io = getObserver()
@@ -40,53 +31,39 @@ export function Reveal({
     io.observe(el)
     return () => io.unobserve(el)
   }, [])
-  return createElement(as, { ref, className: `reveal ${className}`, style: { '--d': `${delay}ms` }, ...rest }, children)
+  return ref
 }
 
-export function SectionHeading({ title, intro }: { title: ReactNode; intro?: ReactNode }) {
-  return (
-    <header className="mb-14 max-w-3xl md:mb-20">
-      <MaskReveal as="h2" className="display text-5xl text-paper md:text-7xl">
-        {title}
-      </MaskReveal>
-      {intro && (
-        <Reveal as="p" delay={180} className="mt-7 max-w-2xl text-lg leading-relaxed text-mist">
-          {intro}
-        </Reveal>
-      )}
-    </header>
-  )
+type Props = { as?: ElementType; delay?: number; className?: string; children?: ReactNode } & Record<string, unknown>
+
+/** Generic in-view wrapper. Give it `rise`, `cut`, `notes` or `gate` classes for the motion. */
+export function InView({ as = 'div', delay = 0, className = '', children, ...rest }: Props) {
+  const ref = useInView<HTMLElement>()
+  return createElement(as, { ref, className, style: { '--d': `${delay}ms` }, ...rest }, children)
 }
 
-/** Section titles wipe up out of their own baseline, echoing the hero headline. */
-export function MaskReveal({
-  as = 'div',
-  delay = 0,
+/** A heading whose lines rise out of their own baseline, in a fixed order. */
+export function TitleLines({
+  as = 'h2',
+  lines,
   className = '',
-  children,
+  id,
 }: {
   as?: ElementType
-  delay?: number
+  lines: ReactNode[]
   className?: string
-  children: ReactNode
+  id?: string
 }) {
-  const ref = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    const io = getObserver()
-    if (!el) return
-    if (!io) {
-      el.classList.add('is-in')
-      return
-    }
-    io.observe(el)
-    return () => io.unobserve(el)
-  }, [])
-  // The observed element stays unclipped: a clip-path on the target itself shrinks its
-  // intersection area to zero and the observer would never fire. Only the inner line is clipped.
+  const ref = useInView<HTMLElement>()
   return createElement(
     as,
-    { ref, className: `reveal-mask ${className}`, style: { '--d': `${delay}ms` } },
-    createElement('span', { className: 'reveal-mask-line' }, children),
+    { ref, className, id },
+    lines.map((l, i) =>
+      createElement(
+        'span',
+        { key: i, className: 'line-mask', style: { '--d': `${i * 90}ms` } },
+        createElement('span', null, l),
+      ),
+    ),
   )
 }

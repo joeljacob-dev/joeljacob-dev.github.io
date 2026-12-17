@@ -35,7 +35,7 @@ export function render(path: string, siteUrl?: string) {
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Joel Jacob: strategist, creator and builder" />`,
+    `<meta property="og:image:alt" content="Joel Jacob title card: SEO and organic growth, AI builds, image and sound" />`,
     `<meta property="og:locale" content="en_GB" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(meta.title)}" />`,

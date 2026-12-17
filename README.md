@@ -48,11 +48,7 @@ Preview the production build:
 npm run preview
 ```
 
-Regenerate the social image and touch icon after brand changes:
-
-```powershell
-npm run images
-```
+Regenerate the social image and touch icon after brand changes: open `scripts/og.html` in a browser and screenshot `#og` (1200×630) to `public/og-image.png` and `#icon` (180×180) to `public/apple-touch-icon.png`.
 
 ## Deployment
 
@@ -74,25 +70,26 @@ Before going live:
 ```
 src/
   content/profile.ts     ← ALL site content (single source of truth; edit here)
+  content/film.ts        ← the film structure: palette, title cards, scenes, which projects play in which scene, credited photos
   content/seo.ts         ← titles, descriptions, JSON-LD
   App.tsx                ← page composition
   main.tsx               ← client entry (hydrates prerendered HTML)
   entry-server.tsx       ← server renderer used by the prerender script
-  three/Universe.tsx     ← the procedural 3D scene (lazy chunk)
-  components/            ← SceneLayer (3D + 2D fallback), Nav, ProjectDialog, Motif, GenerativeArt, Counter, Cursor, Reveal
-  sections/              ← Hero, About, Expertise, Experience, Work, CreativeLab, Achievements, Contact (+ Footer)
+  three/TitleSet.tsx     ← the opening-titles 3D set: flat colour planes with widescreen apertures (lazy chunk)
+  components/            ← Hud (timecode, scene index), Film (intertitles, frames, shots, notes), ProjectDialog, Reveal
+  scenes/                ← TitleSequence, Synopsis, SearchScene, ImageSound, CodeScene, Departments, Filmography, Credits
   lib/                   ← capabilities (WebGL/motion detection), scroll state + Lenis, router
 scripts/
   prerender.mjs          ← static HTML per route, sitemap, robots
-  make-images.mjs        ← og-image.png and apple-touch-icon.png from SVG
-public/                  ← CV, favicon, social image
+  og.html                ← source for og-image.png and apple-touch-icon.png
+public/                  ← CV, favicon, social image, media/atmos (licensed Unsplash atmosphere photos)
 ```
 
 ## Updating content
 
 Everything visible lives in `src/content/profile.ts`:
 
-- **New project:** add an object to `projects` (fields are typed). It automatically gets a card, a case-study view and a prerendered URL at `/work/<slug>/`. Pick a `motif` for its thumbnail art.
+- **New project:** add an object to `projects` (fields are typed). It automatically gets a case-study view and a prerendered URL at `/work/<slug>/`. To show it in a scene, add its slug to `sceneProjects` in `src/content/film.ts`.
 - **Screenshots or photos:** put files in `public/media/<slug>/` and add `gallery: [{ src: '/media/<slug>/1.webp', alt: '…' }]` to the project. The Gallery block appears only when images exist. Convert images to WebP or AVIF first, for example `npx sharp-cli -i in.jpg -o out.webp`.
 - **GitHub profile:** set `person.github` and it appears in Contact and in the JSON-LD `sameAs`.
 - **New CV:** replace `public/Joel-Jacob-CV.pdf` (keep the filename).
@@ -100,11 +97,12 @@ Everything visible lives in `src/content/profile.ts`:
 
 ## How the experience works
 
-- **The universe:** a central core (identity) orbited by four dimensions: Growth (rising helix), Intelligence (neural network with signals), Creative (waveform ring, film perforations, aperture) and Engineering (architectural grid). Each page section has a camera "station"; scrolling interpolates between them (`STATIONS` in `Universe.tsx`).
-- **Performance guards:** the 3D chunk loads only after the page is idle on capable desktops, and only after the first scroll or tap on phones and ≤4-core devices. DPR is capped (1.5 high tier, 1 low tier), particle counts drop on the low tier, the scene pauses while a case study is open, and readability dimming sits between the scene and the text.
-- **Fallbacks:** without WebGL, if the context fails or is lost, or when the visitor switches **3D off** (header toggle, remembered in `localStorage`), a static SVG universe is shown and three.js is never downloaded.
-- **Reduced motion:** no smooth scrolling, no cursor, no reveal or counter animation; the 3D scene renders only on scroll, with no drift.
-- **Contact form:** the site is static, so the form validates input and opens the visitor's email app with the message pre-filled (`mailto:`). Nothing is stored. To receive submissions on a server instead, point the form at a provider such as Formspree or Netlify Forms in `src/sections/Contact.tsx` (`submit`).
+- **The film:** the page plays like a film. Four flat colour title cards (vermilion, ochre, green, ink) open it; the three.js set dollies the camera through a widescreen window in each card as you scroll, so scroll is the playhead. The header shows a running timecode and the current scene; **Scenes** opens an index of every scene.
+- **Performance guards:** the 3D set is a small lazy chunk of unlit flat planes, renders only when you scroll (`frameloop="demand"`), caps DPR at 1.75 and pauses while off screen or while a case study is open.
+- **Fallbacks:** without WebGL, or when the visitor switches **3D off** in the scene index (remembered in `localStorage`), each title card is a flat colour field and three.js is never downloaded.
+- **Reduced motion:** no smooth scrolling and no 3D; wipes and rises become short fades, so you see the finished frame.
+- **Photographs:** the three photos are licensed atmosphere from Unsplash, captioned "Atmosphere, not my work" with the photographer credited where they appear and again in the credits.
+- **Contact form:** the site is static, so the form validates input and opens the visitor's email app with the message pre-filled (`mailto:`). Nothing is stored. To receive submissions on a server instead, point the form at a provider such as Formspree or Netlify Forms in `src/scenes/Credits.tsx` (`CallSheet`).
 
 ## Quality checks (17 Dec 2026)
 

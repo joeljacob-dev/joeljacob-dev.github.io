@@ -1,0 +1,441 @@
+@import 'tailwindcss';
+
+/* Self-hosted fonts (SIL Open Font License, via Fontsource). Latin subsets keep the payload small. */
+@import '@fontsource/instrument-serif/latin-400.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
+@import '@fontsource-variable/inter-tight/wght.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+
+@theme {
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-void: #07080a;
+  --color-coal: #0d0f13;
+  --color-graphite: #14171d;
+  --color-line: #232832;
+  --color-ash: #8f96a3;
+  --color-mist: #b9bec8;
+  --color-paper: #eceef2;
+  --color-volt: #5b8cff; /* electric blue: the primary accent */
+  --color-iris: #9a86ff; /* violet: used sparingly */
+  --color-silver: #cfd5df;
+
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-void);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  html {
+    scrollbar-color: #2a303b var(--color-void);
+    scrollbar-width: thin;
+    caret-color: var(--color-volt);
+  }
+  a {
+    text-underline-offset: 0.22em;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  ::selection {
+    background: var(--color-volt);
+    color: var(--color-void);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-volt);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ——— Atmosphere ——— */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.vignette {
+  background:
+    radial-gradient(130% 90% at 50% 30%, transparent 45%, rgba(7, 8, 10, 0.7) 100%),
+    linear-gradient(to bottom, transparent 75%, rgba(7, 8, 10, 0.6));
+}
+
+/* 2D universe: shown when WebGL is unavailable, 3D is switched off, or before the scene loads */
+.fallback-universe {
+  background:
+    radial-gradient(38% 34% at 68% 38%, rgba(91, 140, 255, 0.17), transparent 70%),
+    radial-gradient(28% 28% at 18% 72%, rgba(154, 134, 255, 0.09), transparent 70%),
+    radial-gradient(60% 50% at 50% 50%, rgba(207, 213, 223, 0.035), transparent 70%),
+    var(--color-void);
+}
+
+/* ——— Type ——— */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+}
+.hairline {
+  background: linear-gradient(90deg, transparent, var(--color-line) 12%, var(--color-line) 88%, transparent);
+  height: 1px;
+}
+
+/* ——— Glass (used selectively) ——— */
+.glass {
+  /* Deliberately no backdrop-filter: the 3D canvas behind redraws every frame, so a backdrop blur
+     would be recomputed every frame. A dense tinted surface reads the same and costs nothing. */
+  background: linear-gradient(160deg, rgba(20, 23, 29, 0.9), rgba(13, 15, 19, 0.84));
+  border: 1px solid rgba(207, 213, 223, 0.08);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+}
+
+/* ——— Reveal on scroll (only hides content when JS is present to reveal it) ——— */
+html.js .reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.8s var(--ease-cine),
+    transform 0.9s var(--ease-cine);
+  transition-delay: var(--d, 0ms);
+}
+html.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Section titles: the hero's mask language, carried through the page.
+   The line rises out of its own baseline as it enters view. */
+.reveal-mask-line {
+  display: block;
+}
+html.js .reveal-mask-line {
+  /* Uncovered from the bottom edge up while the line rises: it comes out of its own baseline. */
+  clip-path: inset(100% 0 -0.25em 0);
+  transform: translate3d(0, 0.35em, 0);
+  transition:
+    clip-path 1s var(--ease-cine),
+    transform 1s var(--ease-cine);
+  transition-delay: var(--d, 0ms);
+}
+html.js .is-in > .reveal-mask-line {
+  clip-path: inset(-0.1em 0 -0.25em 0);
+  transform: none;
+}
+
+/* Headline mask reveal for the hero */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.mask-line > span {
+  display: inline-block;
+  animation: rise 1.3s var(--ease-cine) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade-in {
+  animation: fade-in 1.4s var(--ease-cine) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Card → case study: the artwork travels into the header (View Transitions API) */
+.case-media {
+  view-transition-name: case-media;
+}
+::view-transition-group(case-media) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(case-media),
+::view-transition-new(case-media) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 0.7s;
+}
+/* A short, matched crossfade: the two pages blend additively, so equal durations keep the
+   total brightness constant (no dip in the universe behind), and 0.25 s keeps any overlap brief. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+
+/* Loader line and the hero's scroll cue: a light travelling down a hairline */
+@keyframes scan {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  50.1% {
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+.scroll-cue {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 2.25rem;
+  overflow: hidden;
+  background: rgba(207, 213, 223, 0.14);
+}
+.scroll-cue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, var(--color-paper));
+  animation: drip 2.2s var(--ease-cine) infinite;
+}
+@keyframes drip {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+/* Experience: the year rolls up when the active role changes */
+@keyframes roll-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.roll-in {
+  animation: roll-in 0.7s var(--ease-cine) both;
+}
+
+/* Expertise panel: focus pull when the domain changes */
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+.focus-in {
+  animation: focus-in 0.42s var(--ease-cine) both;
+}
+
+/* Marquee for the discipline ticker */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee {
+  animation: marquee 60s linear infinite;
+}
+
+/* Buttons */
+.btn {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.35rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    transform 0.5s var(--ease-cine);
+}
+.btn:active {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+.btn svg {
+  transition: transform 0.45s var(--ease-cine);
+}
+.btn:hover svg {
+  transform: translate3d(2px, -2px, 0);
+}
+.btn:hover svg.lucide-download,
+.btn:hover svg.lucide-send {
+  transform: translate3d(0, 2px, 0);
+}
+.btn-primary {
+  background: var(--color-paper);
+  color: var(--color-void);
+}
+.btn-primary:hover {
+  background: #fff;
+}
+.btn-ghost {
+  border: 1px solid rgba(207, 213, 223, 0.24);
+  color: var(--color-paper);
+  background: rgba(7, 8, 10, 0.35);
+}
+.btn-ghost:hover {
+  border-color: var(--color-volt);
+  color: #fff;
+}
+
+/* Custom cursor (fine pointers only; the native cursor is kept for usability).
+   Grows by scale, never by width/height, so hovering costs no layout. */
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  pointer-events: none;
+  z-index: 90;
+}
+.cursor-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(207, 213, 223, 0.5);
+  transform: scale(1);
+  transition:
+    transform 0.45s var(--ease-cine),
+    border-color 0.3s,
+    background-color 0.3s;
+}
+.cursor-ring.is-active::before {
+  transform: scale(1.93);
+  border-color: var(--color-volt);
+  background: rgba(91, 140, 255, 0.08);
+}
+.cursor-ring.is-down::before {
+  transform: scale(0.75);
+  transition-duration: 0.12s;
+}
+
+/* Project card 3D tilt */
+.tilt {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.6s var(--ease-cine),
+    border-color 0.5s;
+}
+.group:hover .tilt {
+  will-change: transform;
+}
+/* A soft light that follows the pointer across the card surface */
+.card-light {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 0%), color-mix(in oklab, var(--accent, #5b8cff) 16%, transparent), transparent 60%);
+  transition: opacity 0.5s var(--ease-cine);
+}
+.group:hover .card-light {
+  opacity: 1;
+}
+
+/* Hide scrollbar on horizontal rails */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Fewer, gentler animations: no travel, no loops. Opacity and colour still confirm state. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  html.js .reveal,
+  html.js .reveal-mask-line {
+    transform: none;
+    clip-path: none;
+    transition: opacity 0.4s ease-out;
+  }
+  html.js .reveal-mask-line {
+    opacity: 0;
+  }
+  html.js .is-in > .reveal-mask-line {
+    opacity: 1;
+  }
+  .btn:active,
+  .btn:hover svg,
+  .tilt {
+    transform: none !important;
+  }
+  .marquee,
+  .scroll-cue::after {
+    animation: none;
+  }
+}

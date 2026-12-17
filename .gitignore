@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+*.log
+
+# Motion-review captures (large videos and frames)
+.impeccable/
+
+# Local editor/preview settings
+.claude/
+
+# Private working notes (kept on this computer, never published)
+MISSING-INFORMATION.md
+DEVELOPMENT-LOG.md
